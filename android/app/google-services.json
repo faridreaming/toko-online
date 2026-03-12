@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "187353831847",
+    "project_id": "toko-online-611d2",
+    "storage_bucket": "toko-online-611d2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:187353831847:android:b845910afb7210dc2b7e82",
+        "android_client_info": {
+          "package_name": "com.example.toko_online"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDuRDlL6ye8QcNydcQPUHWz24Wpbdab3ZI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
