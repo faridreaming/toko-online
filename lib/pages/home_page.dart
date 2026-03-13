@@ -17,11 +17,21 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
 
-  final List<Widget> _pages = const [ProductListPage(), AdminDashboardPage()];
-
   @override
   Widget build(BuildContext context) {
     final cartProvider = context.watch<CartProvider>();
+    final authProvider = context.watch<AuthProvider>();
+    final isAdmin = authProvider.isAdmin;
+
+    final pages = <Widget>[
+      const ProductListPage(),
+      if (isAdmin) const AdminDashboardPage(),
+    ];
+
+    // Reset index if user is not admin and was on admin tab
+    if (_currentIndex >= pages.length) {
+      _currentIndex = 0;
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -69,20 +79,25 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      body: _pages[_currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
-        selectedItemColor: TWColors.indigo600,
-        unselectedItemColor: TWColors.gray400,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.storefront),
-            label: 'Produk',
-          ),
-          BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'Admin'),
-        ],
-      ),
+      body: pages[_currentIndex],
+      bottomNavigationBar: isAdmin
+          ? BottomNavigationBar(
+              currentIndex: _currentIndex,
+              onTap: (index) => setState(() => _currentIndex = index),
+              selectedItemColor: TWColors.indigo600,
+              unselectedItemColor: TWColors.gray400,
+              items: const [
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.storefront),
+                  label: 'Produk',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.dashboard),
+                  label: 'Admin',
+                ),
+              ],
+            )
+          : null,
     );
   }
 }
