@@ -1,10 +1,12 @@
 import 'dart:io';
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/product.dart';
 import '../tw_colors.dart';
+import '../widgets/product_image_view.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
@@ -69,7 +71,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showProductDialog(),
-        backgroundColor: TWColors.indigo600,
+        backgroundColor: TWColors.emerald600,
         child: const Icon(Icons.add, color: TWColors.white),
       ),
     );
@@ -84,28 +86,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: product.imageUrl.isNotEmpty
-                  ? Image.network(
-                      product.imageUrl,
-                      width: 80,
-                      height: 80,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        width: 80,
-                        height: 80,
-                        color: TWColors.gray200,
-                        child: const Icon(
-                          Icons.broken_image,
-                          color: TWColors.gray400,
-                        ),
-                      ),
-                    )
-                  : Container(
-                      width: 80,
-                      height: 80,
-                      color: TWColors.gray200,
-                      child: const Icon(Icons.image, color: TWColors.gray400),
-                    ),
+              child: ProductImageView(
+                imageUrl: product.imageUrl,
+                imageBase64: product.imageBase64,
+                width: 80,
+                height: 80,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -126,7 +112,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: TWColors.indigo600,
+                      color: TWColors.emerald600,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -190,14 +176,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
   Future<void> _deleteProduct(Product product) async {
     try {
-      // Delete image from storage if exists
-      if (product.imageUrl.isNotEmpty) {
-        try {
-          await FirebaseStorage.instance.refFromURL(product.imageUrl).delete();
-        } catch (_) {
-          // Image may already be deleted
-        }
-      }
       await FirebaseFirestore.instance
           .collection('products')
           .doc(product.id)
@@ -259,6 +237,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   final _priceController = TextEditingController();
   final _descController = TextEditingController();
   File? _image;
+  Uint8List? _imageBytes;
   bool _isLoading = false;
   final _picker = ImagePicker();
 
@@ -290,8 +269,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       imageQuality: 80,
     );
     if (pickedFile != null) {
+      final bytes = await pickedFile.readAsBytes();
       setState(() {
         _image = File(pickedFile.path);
+        _imageBytes = bytes;
       });
     }
   }
@@ -312,23 +293,11 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
 
     try {
       String imageUrl = _isEditing ? widget.product!.imageUrl : '';
+      String imageBase64 = _isEditing ? widget.product!.imageBase64 : '';
 
-      if (_image != null) {
-        // Delete old image if editing
-        if (_isEditing && widget.product!.imageUrl.isNotEmpty) {
-          try {
-            await FirebaseStorage.instance
-                .refFromURL(widget.product!.imageUrl)
-                .delete();
-          } catch (_) {}
-        }
-
-        String fileName = DateTime.now().millisecondsSinceEpoch.toString();
-        UploadTask uploadTask = FirebaseStorage.instance
-            .ref('products/$fileName.jpg')
-            .putFile(_image!);
-        TaskSnapshot snapshot = await uploadTask;
-        imageUrl = await snapshot.ref.getDownloadURL();
+      if (_imageBytes != null) {
+        imageBase64 = base64Encode(_imageBytes!);
+        imageUrl = '';
       }
 
       final data = {
@@ -336,6 +305,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
         'price': double.parse(_priceController.text.trim()),
         'description': _descController.text.trim(),
         'imageUrl': imageUrl,
+        'imageBase64': imageBase64,
       };
 
       if (_isEditing) {
@@ -358,6 +328,17 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   : 'Produk berhasil ditambahkan',
             ),
             backgroundColor: TWColors.green600,
+          ),
+        );
+      }
+    } on FirebaseException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Gagal menyimpan produk (${e.code}): ${e.message ?? 'Unknown error'}',
+            ),
+            backgroundColor: TWColors.red500,
           ),
         );
       }
@@ -400,14 +381,15 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                           borderRadius: BorderRadius.circular(12),
                           child: Image.file(_image!, fit: BoxFit.cover),
                         )
-                      : (_isEditing && widget.product!.imageUrl.isNotEmpty)
+                      : (_isEditing &&
+                            (widget.product!.imageUrl.isNotEmpty ||
+                                widget.product!.imageBase64.isNotEmpty))
                       ? ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: Image.network(
-                            widget.product!.imageUrl,
+                          child: ProductImageView(
+                            imageUrl: widget.product!.imageUrl,
+                            imageBase64: widget.product!.imageBase64,
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                _buildImagePlaceholder(),
                           ),
                         )
                       : _buildImagePlaceholder(),

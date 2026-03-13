@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
 import '../tw_colors.dart';
+import '../widgets/product_image_view.dart';
 import 'checkout_page.dart';
 
 class CartPage extends StatelessWidget {
@@ -83,33 +84,13 @@ class CartPage extends StatelessWidget {
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(8),
-                                child: item.product.imageUrl.isNotEmpty
-                                    ? Image.network(
-                                        item.product.imageUrl,
-                                        width: 70,
-                                        height: 70,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                Container(
-                                                  width: 70,
-                                                  height: 70,
-                                                  color: TWColors.gray200,
-                                                  child: const Icon(
-                                                    Icons.broken_image,
-                                                    color: TWColors.gray400,
-                                                  ),
-                                                ),
-                                      )
-                                    : Container(
-                                        width: 70,
-                                        height: 70,
-                                        color: TWColors.gray200,
-                                        child: const Icon(
-                                          Icons.image,
-                                          color: TWColors.gray400,
-                                        ),
-                                      ),
+                                child: ProductImageView(
+                                  imageUrl: item.product.imageUrl,
+                                  imageBase64: item.product.imageBase64,
+                                  width: 70,
+                                  height: 70,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -129,7 +110,7 @@ class CartPage extends StatelessWidget {
                                     Text(
                                       'Rp ${_formatPrice(item.product.price)}',
                                       style: const TextStyle(
-                                        color: TWColors.indigo600,
+                                        color: TWColors.emerald600,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -214,7 +195,7 @@ class CartPage extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
-                                color: TWColors.indigo600,
+                                color: TWColors.emerald600,
                               ),
                             ),
                           ],

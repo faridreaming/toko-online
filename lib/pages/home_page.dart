@@ -5,6 +5,8 @@ import '../providers/cart_provider.dart';
 import '../tw_colors.dart';
 import 'product_list_page.dart';
 import 'admin_dashboard_page.dart';
+import 'user_orders_page.dart';
+import 'admin_orders_page.dart';
 import 'cart_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -26,6 +28,13 @@ class _HomePageState extends State<HomePage> {
     final pages = <Widget>[
       const ProductListPage(),
       if (isAdmin) const AdminDashboardPage(),
+      if (isAdmin) const AdminOrdersPage() else const UserOrdersPage(),
+    ];
+
+    final titles = <String>[
+      'Toko Online',
+      if (isAdmin) 'Dashboard Admin',
+      'Daftar Pesanan',
     ];
 
     // Reset index if user is not admin and was on admin tab
@@ -35,7 +44,7 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_currentIndex == 0 ? 'Toko Online' : 'Dashboard Admin'),
+        title: Text(titles[_currentIndex]),
         actions: [
           if (_currentIndex == 0)
             Stack(
@@ -80,24 +89,27 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
       body: pages[_currentIndex],
-      bottomNavigationBar: isAdmin
-          ? BottomNavigationBar(
-              currentIndex: _currentIndex,
-              onTap: (index) => setState(() => _currentIndex = index),
-              selectedItemColor: TWColors.indigo600,
-              unselectedItemColor: TWColors.gray400,
-              items: const [
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.storefront),
-                  label: 'Produk',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.dashboard),
-                  label: 'Admin',
-                ),
-              ],
-            )
-          : null,
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) => setState(() => _currentIndex = index),
+        selectedItemColor: TWColors.emerald600,
+        unselectedItemColor: TWColors.gray400,
+        items: [
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.storefront),
+            label: 'Produk',
+          ),
+          if (isAdmin)
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.dashboard),
+              label: 'Admin',
+            ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.receipt_long),
+            label: 'Pesanan',
+          ),
+        ],
+      ),
     );
   }
 }

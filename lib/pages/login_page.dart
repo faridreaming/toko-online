@@ -58,13 +58,13 @@ class _LoginPageState extends State<LoginPage> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: TWColors.indigo100,
+                      color: TWColors.emerald100,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Icon(
                       Icons.store,
                       size: 64,
-                      color: TWColors.indigo600,
+                      color: TWColors.emerald600,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -167,7 +167,7 @@ class _LoginPageState extends State<LoginPage> {
                         child: const Text(
                           'Daftar',
                           style: TextStyle(
-                            color: TWColors.indigo600,
+                            color: TWColors.emerald600,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../tw_colors.dart';
+import '../widgets/product_image_view.dart';
 import 'product_detail_page.dart';
 
 class ProductListPage extends StatelessWidget {
@@ -84,27 +85,11 @@ class _ProductCard extends StatelessWidget {
               flex: 3,
               child: SizedBox(
                 width: double.infinity,
-                child: product.imageUrl.isNotEmpty
-                    ? Image.network(
-                        product.imageUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          color: TWColors.gray200,
-                          child: const Icon(
-                            Icons.broken_image,
-                            color: TWColors.gray400,
-                            size: 40,
-                          ),
-                        ),
-                      )
-                    : Container(
-                        color: TWColors.gray200,
-                        child: const Icon(
-                          Icons.image,
-                          color: TWColors.gray400,
-                          size: 40,
-                        ),
-                      ),
+                child: ProductImageView(
+                  imageUrl: product.imageUrl,
+                  imageBase64: product.imageBase64,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             Expanded(
@@ -130,7 +115,7 @@ class _ProductCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: TWColors.indigo600,
+                        color: TWColors.emerald600,
                       ),
                     ),
                     const SizedBox(height: 6),

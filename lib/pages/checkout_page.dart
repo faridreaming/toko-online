@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
 import '../tw_colors.dart';
+import '../widgets/product_image_view.dart';
 
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key});
@@ -44,6 +45,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           'quantity': item.quantity,
           'subtotal': item.subtotal,
           'imageUrl': item.product.imageUrl,
+          'imageBase64': item.product.imageBase64,
         };
       }).toList();
 
@@ -209,35 +211,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(6),
-                                child: item.product.imageUrl.isNotEmpty
-                                    ? Image.network(
-                                        item.product.imageUrl,
-                                        width: 50,
-                                        height: 50,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                Container(
-                                                  width: 50,
-                                                  height: 50,
-                                                  color: TWColors.gray200,
-                                                  child: const Icon(
-                                                    Icons.broken_image,
-                                                    size: 20,
-                                                    color: TWColors.gray400,
-                                                  ),
-                                                ),
-                                      )
-                                    : Container(
-                                        width: 50,
-                                        height: 50,
-                                        color: TWColors.gray200,
-                                        child: const Icon(
-                                          Icons.image,
-                                          size: 20,
-                                          color: TWColors.gray400,
-                                        ),
-                                      ),
+                                child: ProductImageView(
+                                  imageUrl: item.product.imageUrl,
+                                  imageBase64: item.product.imageBase64,
+                                  width: 50,
+                                  height: 50,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -292,7 +272,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: TWColors.indigo600,
+                              color: TWColors.emerald600,
                             ),
                           ),
                         ],

@@ -6,6 +6,7 @@ class Product {
   final String description;
   final double price;
   final String imageUrl;
+  final String imageBase64;
   final Timestamp createdAt;
 
   Product({
@@ -14,6 +15,7 @@ class Product {
     required this.description,
     required this.price,
     required this.imageUrl,
+    required this.imageBase64,
     required this.createdAt,
   });
 
@@ -25,6 +27,7 @@ class Product {
       description: data['description'] ?? '',
       price: (data['price'] ?? 0).toDouble(),
       imageUrl: data['imageUrl'] ?? '',
+      imageBase64: data['imageBase64'] ?? '',
       createdAt: data['createdAt'] ?? Timestamp.now(),
     );
   }
@@ -35,6 +38,7 @@ class Product {
       'description': description,
       'price': price,
       'imageUrl': imageUrl,
+      'imageBase64': imageBase64,
       'createdAt': createdAt,
     };
   }
